@@ -1,0 +1,7 @@
+data/
+__pycache__/
+.claude/settings.local.json
+# imagens de referencia, de terceiros
+exemplos/
+# versoes antigas do tema, so nesta maquina
+backup-*/

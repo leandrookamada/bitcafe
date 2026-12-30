@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BitHogwarts</title>
+<link rel="icon" href="icone.svg">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>BitHogwarts</h1>
+  <p class="recurso" title="Ganhos a cada ferramenta concluída e por tempo de trabalho"><i class="bit"></i><b id="bits">0</b> sicles</p>
+  <p class="recurso" title="Ganhos a cada tarefa concluída"><i class="grao"></i><b id="graos">0</b> galeões</p>
+  <button id="nivel" title="Fama do castelo: cresce com as tarefas concluídas (G)"><span id="nivel-nome"></span><progress id="nivel-barra" max="1" value="0" aria-hidden="true"></progress></button>
+  <span class="espaco"></span>
+  <p id="conexao" role="status" hidden>Sem conexão com o servidor. Tentando de novo…</p>
+  <nav id="andares" aria-label="Andar" hidden></nav>
+  <button id="ver-painel" aria-pressed="true" title="Mostrar ou esconder o painel (P)">Painel</button>
+  <button id="abrir-progresso" title="Metas, conquistas e resumo (G)">Progresso</button>
+  <button id="abrir-ajustes">Ajustes</button>
+  <button id="abrir-arrumar" aria-pressed="false" title="Mudar os móveis de lugar (A)">Arrumar</button>
+  <button id="abrir-loja" class="principal" title="Abrir a loja (L)">Loja</button>
+</header>
+<main>
+  <section id="palco"><canvas id="cafe" aria-label="Castelo com os agentes em atividade"></canvas>
+    <p id="vazio" hidden></p>
+    <div id="prova" hidden><span></span><button id="p-comprar" class="principal">Comprar</button><button id="p-voltar">Voltar à loja</button></div>
+    <div id="arrumar" role="toolbar" aria-label="Arrumar o castelo" hidden><p id="ar-texto" role="status"></p><div id="ar-caixa"></div><div class="botoes"><button id="ar-virar" title="Virar (V)">Virar</button><button id="ar-guardar" title="Guardar (Delete)">Guardar</button><button id="ar-mais"></button><button id="ar-loja">Loja</button><button id="ar-fim" class="principal" title="Concluir (Esc)">Concluir</button></div></div></section>
+  <section id="leitor" aria-labelledby="l-titulo" hidden>
+    <div class="topo"><h2 id="l-titulo"></h2><span class="espaco"></span><button id="l-mais">Opções</button><button id="l-fechar" title="Fechar (Esc)">Fechar</button></div>
+    <p id="l-info" class="nota"></p><div id="l-copia" hidden></div><div id="l-falas" class="rolar" tabindex="0"></div>
+    <div id="l-livre" class="faixa" hidden><span></span><button title="O próximo pedido volta a esperar por você">Voltar a perguntar</button></div>
+    <div id="l-pedido" class="faixa" hidden><span></span><button id="l-sempre" title="Abre a janela do pedido para você confirmar uma vez. Depois, os próximos deste tipo passam direto nesta conversa.">Sempre permitir</button><button id="l-ver" class="principal">Ver e decidir</button></div>
+    <form id="l-form"><textarea id="l-texto" rows="3" aria-label="Mensagem para o Claude" placeholder="Escreva para o Claude. Enter envia, Shift+Enter quebra a linha."></textarea>
+      <div class="linha"><small id="l-nota"></small><button type="button" id="l-parar" hidden>Parar</button><button type="button" id="l-terminal" class="principal" hidden>Abrir no terminal</button><button id="l-enviar" class="principal">Enviar</button></div></form>
+  </section>
+  <aside>
+    <nav class="abas"><button id="aba-agora" aria-pressed="true">Agora</button><button id="aba-conversas" aria-pressed="false">Conversas</button></nav>
+    <section id="painel-agora">
+      <div class="linha"><label>Quem entra <select id="quem-entra"><option value="">Todas as sessões abertas</option><option value="1">Só as que eu escolher</option></select></label></div>
+      <h2>Precisam de você <span id="n-espera">0</span></h2>
+      <ul id="espera" aria-live="polite"></ul>
+      <h2>No castelo <span id="n-dentro">0</span></h2>
+      <ul id="dentro"></ul>
+    </section>
+    <section id="painel-conversas" hidden>
+      <div class="linha"><input id="c-busca" type="search" placeholder="Buscar em tudo (Ctrl+K)" aria-label="Buscar nas conversas"><button id="c-nova" class="principal">Nova</button></div>
+      <details id="c-filtros"><summary>Filtros <small id="c-resumo"></small></summary>
+      <div class="linha"><label>Mostrar <select id="c-mostrar"></select></label></div>
+      <div class="linha"><label>Agrupar <select id="c-grupo"></select></label></div>
+      <div class="linha"><label>Ordenar <select id="c-ordem"></select></label></div>
+      <button id="c-escolher" aria-pressed="false">Escolher várias</button></details>
+      <div id="c-lote" hidden><span id="c-n"></span><button id="c-levar">Castelo</button><button id="c-fixar">Fixar</button><button id="c-mover">Mover</button><button id="c-arquivar">Arquivar</button></div>
+      <div id="c-lista"></div>
+    </section>
+  </aside>
+</main>
+<dialog id="loja" aria-labelledby="titulo-loja">
+  <div class="topo"><h2 id="titulo-loja">Loja</h2><nav id="abas"></nav><button id="fechar-loja">Fechar</button></div>
+  <div class="linha saldo"><p class="recurso"><i class="bit"></i><b id="s-bits"></b> sicles</p><p class="recurso"><i class="grao"></i><b id="s-graos"></b> galeões</p><span class="espaco"></span><label class="so"><input type="checkbox" id="so-posso"> Só o que posso comprar agora</label></div>
+  <p id="aviso" role="status"></p>
+  <div id="itens"></div>
+</dialog>
+<dialog id="progresso" aria-labelledby="titulo-progresso">
+  <div class="topo"><h2 id="titulo-progresso">Progresso</h2><span class="espaco"></span><button data-fechar="progresso">Fechar</button></div>
+  <div class="rolar"><h3>Fama do castelo</h3><div id="fama"></div><h3>Metas de hoje</h3><ul id="metas" class="cartoes"></ul><h3>Conquistas</h3><ul id="conquistas" class="cartoes"></ul><h3>Resumo dos dias</h3><div id="resumo"></div></div>
+</dialog>
+<dialog id="ajustes" aria-labelledby="titulo-ajustes">
+  <div class="topo"><h2 id="titulo-ajustes">Ajustes</h2><span class="espaco"></span><button data-fechar="ajustes">Fechar</button></div>
+  <div class="rolar">
+    <h3>Avisos e permissões</h3>
+    <label class="opcao"><input type="checkbox" id="a-avisos"> <span>Avisar pelo Windows quando alguém levantar a mão<small>Funciona quando o castelo é aberto com o ícone perto do relógio.</small></span></label>
+    <label class="opcao"><input type="checkbox" id="a-aprovar"> <span>Poder permitir ou negar pelo castelo<small>Abre uma janela com o pedido completo. O terminal continua funcionando igual.</small></span></label>
+    <h3>Som</h3>
+    <label class="opcao"><input type="checkbox" id="som"> <span>Bipe quando alguém levantar a mão</span></label>
+    <label class="opcao"><input type="checkbox" id="ambiente"> <span>Som ambiente: chuva, lareira e jukebox</span></label>
+    <h3>Hora e clima</h3>
+    <div class="linha"><label>Hora <select id="fase"></select></label><label>Clima <select id="clima"></select></label></div>
+    <div class="linha"><label>Data especial <select id="festa"></select></label></div>
+    <form id="form-cidade" class="linha"><label>Clima real da cidade <input id="cidade" maxlength="80" placeholder="Desligado"></label><button>Salvar</button></form>
+    <p class="nota">Se você informar uma cidade, o nome e a posição aproximada dela são enviados ao serviço Open-Meteo. Deixe vazio para manter tudo nesta máquina.</p>
+    <h3>Avatar de cada projeto</h3>
+    <ul id="projetos"></ul>
+  </div>
+</dialog>
+<dialog id="nova" aria-labelledby="titulo-nova"><form id="n-form">
+  <div class="topo"><h2 id="titulo-nova">Nova conversa</h2></div>
+  <label>Projeto <select id="n-projeto"></select></label>
+  <label>Mensagem <textarea id="n-texto" rows="6" placeholder="O que o Claude deve fazer?"></textarea></label>
+  <div class="linha"><button class="principal">Enviar</button><button type="button" id="n-terminal">Abrir no terminal</button><span class="espaco"></span><button type="button" data-fechar="nova">Cancelar</button></div></form>
+</dialog>
+<dialog id="editar"><form id="e-form"><label><span id="e-rotulo"></span><input id="e-valor" maxlength="200" list="e-sugestoes" autocomplete="off"></label><datalist id="e-sugestoes"></datalist>
+  <div class="linha"><button class="principal">Salvar</button><button type="button" id="e-cancelar">Cancelar</button></div></form></dialog>
+<div id="menu" popover></div>
+<p id="recado" role="status" popover="manual"></p>
+<script type="module" src="app.js"></script>
+</body>
+</html>

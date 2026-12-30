@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "castelo-demo", "runtimeExecutable": "python", "runtimeArgs": ["servidor.py", "--demo", "--porta", "4799", "--sem-navegador"], "port": 4799 }
+  ]
+}
