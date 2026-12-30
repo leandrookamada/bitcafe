@@ -180,13 +180,13 @@ class Rotas(BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
 
-    def _responder(self, codigo, corpo=b"", mime="application/json", extra=()):
+    def _responder(self, codigo, corpo=b"", mime="application/json", extra=(), quadro="'none'"):
         self.send_response(codigo)
         self.send_header("Content-Type", mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(corpo)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors " + quadro)
         for k, v in extra:
             self.send_header(k, v)
         self.end_headers()
@@ -218,7 +218,8 @@ class Rotas(BaseHTTPRequestHandler):
         alvo = (WEB / (url.path.lstrip("/") or "index.html")).resolve()
         if not alvo.is_relative_to(WEB) or not alvo.is_file() or alvo.suffix not in MIME:
             return self._erro(404, "não encontrado")
-        self._responder(200, alvo.read_bytes(), MIME[alvo.suffix])
+        # So a vista de leitura pode aparecer dentro de outro painel, e so de um desta maquina.
+        self._responder(200, alvo.read_bytes(), MIME[alvo.suffix], quadro="http://127.0.0.1:* http://localhost:*" if alvo.name == "castelo.html" else "'none'")
 
     def _consultar(self, rota, q):
         c = self.server.conversas
@@ -230,6 +231,8 @@ class Rotas(BaseHTTPRequestHandler):
                 return self._json([{**d, "custos": {p: round(v, 4) for p, v in custos.get(k, {}).items()}} for k, d in sorted(dias.items(), reverse=True)[:14]])
             if c and rota == "conversas":
                 return self._json({**c.listar(), "ativas": self.server.mensagens.retrato()})
+            if c and rota == "projeto":
+                return self._json(c.do_projeto(q.get("nomes", "")[:500].split(",")))
             if c and rota == "buscar":
                 return self._json(c.buscar(q.get("q", "")[:200]))
             if c and rota == "conversa":
@@ -315,6 +318,7 @@ class Rotas(BaseHTTPRequestHandler):
     def _agir(self, rota, d):
         cafe, c, id_ = self.server.cafe, self.server.conversas, str(d.get("id"))
         if rota == "/api/evento":
+            cafe.com_hook.add(str(d.get("session"))[:200])
             # O que ja esta liberado nao levanta a mao. Se ainda assim precisar perguntar, /api/pedido levanta.
             if d.get("type") != "wait.start" or not cafe.esta_livre(str(d.get("session")), tipo(str(d.get("tool")))):
                 cafe.evento(d)
@@ -406,6 +410,7 @@ def marcar_tempo(cafe, avisos):
 
 def levar_atividade(cafe, conversas, vistos):
     """Codex e Antigravity nao avisam o castelo: a atividade vem dos arquivos deles."""
+    cafe.sessoes_sem_hook(conversas.sessoes())
     for id_, projeto, app, trabalha, usos in conversas.outros():
         cafe.atividade(id_, projeto, app, trabalha, usos - vistos.get(id_, usos))  # o que ja existia nao rende
         vistos[id_] = usos

@@ -134,6 +134,7 @@ class Cafe:
         self.em_uso = {i["id"] for i in gratis}
         self.moveis, self.proximo = [], 1  # cada peça comprada, com o lugar dela
         self.nivel, leu = 1, False
+        self.com_hook, self.sem_hook = set(), set()  # como cada sessao do Claude Code chega ate aqui
         self.convidadas = {}  # conversas que voce escolheu: ficam no castelo ate voce tirar
         self.dias, self.conquistas, self.projetos, self.ajustes = {}, [], {}, dict(AJUSTES)
         try:
@@ -431,6 +432,33 @@ class Cafe:
             if not trabalha:
                 self.evento({**ev, "type": "turn.end"})
             self._avisar()
+
+    def sessoes_sem_hook(self, sessoes):
+        """Sem os hooks instalados, o estado vem do registro que o Claude Code mantem de cada sessao viva."""
+        with self.trava:
+            agora = self.relogio()
+            vivas = {s["session"]: s for s in sessoes if s["session"] not in self.com_hook}
+            for id_ in self.sem_hook - set(vivas) - self.com_hook:  # terminal fechado
+                if id_ in self.agentes:
+                    self.evento({"type": "session.end", "session": id_})
+            for id_, s in vivas.items():
+                if not self.aceita(id_) or self.lapides.get(id_, 0) > agora:
+                    continue
+                novo = "working" if s["status"] == "busy" else "waiting" if "wait" in s["status"] else "idle"
+                a = self.agentes.get(id_)
+                if not a:
+                    if novo != "idle" or agora - s["visto"] <= SEM_SINAL_OCIOSO:
+                        self.reencontrar([s])
+                elif novo == "working":
+                    if a.estado != novo:
+                        self.evento({"type": "turn.start", "session": id_, "project": s["project"]})
+                    a.visto = agora
+                elif a.estado != novo:
+                    if novo == "idle":
+                        self.evento({"type": "turn.end", "session": id_, "project": s["project"]})
+                    else:
+                        self.evento({"type": "wait.start", "session": id_, "project": s["project"], "key": "aviso", "detail": "Responda na janela da conversa"})
+            self.sem_hook = set(vivas)
 
     def reencontrar(self, sessoes):
         """Ao abrir, senta quem ja estava com uma sessao aberta, sem esperar o proximo evento."""

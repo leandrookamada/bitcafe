@@ -507,6 +507,12 @@ class Conversas:
             c = self._achar(id_)
             return projeto(c.cwd), c.app
 
+    def do_projeto(self, nomes):
+        """Ids das conversas abertas em qualquer pasta com um desses nomes, ou dentro dela."""
+        nomes = {n.strip().lower() for n in nomes if n.strip()}
+        with self.trava:
+            return [c.id for c in self.itens.values() if nomes & set(re.split(r"[\\/]", c.cwd.lower()))]
+
     def outros(self):
         """Atividade nos aplicativos que nao tem hook: (id, projeto, app, trabalhando, ferramentas)."""
         with self.trava:

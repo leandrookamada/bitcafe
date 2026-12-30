@@ -226,3 +226,6 @@ body > header #conexao { color: #f2b19c; }
 aside li button.castelo { font-size: 12px; padding: 0 6px; color: var(--texto); white-space: nowrap; }
 aside li button.castelo.sim { color: var(--ouro); font-weight: bold; }
 #painel-agora .linha label { display: grid; grid-template-columns: auto 1fr; }
+.vista #andares { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; }
+.vista aside a { color: var(--ouro); }
+@media (max-width: 760px) { .vista main { flex-direction: column; } .vista aside { width: auto; border-left: 0; border-top: 1px solid #b08a4c; max-height: 40%; } }

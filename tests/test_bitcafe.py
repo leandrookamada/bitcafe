@@ -449,6 +449,30 @@ class Aplicativos(Base):
         self.claude("UserPromptSubmit", session_id="s2")
         self.assertEqual(set(self.cafe.agentes), {"s2"})
 
+    def test_filtro_do_projeto_olha_o_caminho_inteiro(self):
+        self.assertEqual(self.c.do_projeto(["Meu App"]), [self.A])
+        self.assertEqual(set(self.c.do_projeto(["x"])), {self.G, self.A})  # vale para quem roda em subpasta
+        self.assertEqual(self.c.do_projeto(["app", "", " "]), [])
+
+    def test_sessao_do_claude_sem_hook(self):
+        def viva(status, **k):
+            return {"session": "z", "status": status, "project": "lab", "visto": self.agora, "desde": self.agora, **k}
+        for status, estado in (("busy", "working"), ("waiting", "waiting"), ("busy", "working"), ("idle", "idle")):
+            self.agora += 5
+            self.cafe.sessoes_sem_hook([viva(status)])
+            self.assertEqual(self.estado("z"), estado)
+        self.assertEqual(self.cafe.bits, 0)
+        self.cafe.com_hook.add("s1")
+        self.claude("UserPromptSubmit")
+        self.cafe.sessoes_sem_hook([viva("idle"), viva("idle", session="s1")])
+        self.assertEqual(self.estado(), "working")  # quem tem hook ja conta melhor o que acontece
+        self.cafe.dispensar("z")
+        self.cafe.sessoes_sem_hook([viva("busy")])
+        self.assertNotIn("z", self.cafe.agentes)  # voce acabou de tirar
+        self.cafe.sessoes_sem_hook([viva("busy", session="y")])
+        self.cafe.sessoes_sem_hook([])
+        self.assertEqual(set(self.cafe.agentes), {"s1"})  # terminal fechado
+
     def test_rota_do_castelo(self):
         srv = servidor.Servidor(0, self.cafe, servidor.Transmissao(), self.c)
         self.addCleanup(srv.server_close)
@@ -770,6 +794,17 @@ class Http(Base):
         self.assertEqual(self.pedir("POST", "/api/evento", "{}", Origin="http://mau.com"), 403)
         self.assertEqual(self.pedir("POST", "/api/evento", "{}", Content_Type="text/plain"), 415)
         self.assertEqual(self.pedir("POST", "/api/evento", "[]"), 400)
+
+    def test_so_a_vista_de_leitura_pode_ser_embutida(self):
+        def quadro(caminho):
+            c = http.client.HTTPConnection("127.0.0.1", self.porta, timeout=5)
+            c.request("GET", caminho)
+            r = c.getresponse()
+            r.read()
+            c.close()
+            return r.getheader("Content-Security-Policy").split("frame-ancestors ")[1]
+        self.assertEqual(quadro("/castelo.html?projeto=x"), "http://127.0.0.1:* http://localhost:*")
+        self.assertEqual({quadro(c) for c in ("/", "/index.html", "/api/nada")}, {"'none'"})
 
     def test_leva_de_conexoes_ao_mesmo_tempo(self):
         """Muitos hooks chegam juntos: ninguem pode ser recusado enquanto o servidor esta ocupado."""

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BitHogwarts: agentes do projeto</title>
+<link rel="icon" href="icone.svg">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="vista">
+<main>
+  <section id="palco"><canvas id="cafe" aria-label="Castelo com os agentes do projeto"></canvas>
+    <p id="vazio" hidden></p><nav id="andares" aria-label="Andar" hidden></nav></section>
+  <aside>
+    <h2>Precisam de você <span id="n-espera">0</span></h2>
+    <ul id="espera" aria-live="polite"></ul>
+    <h2>Trabalhando e de folga <span id="n-dentro">0</span></h2>
+    <ul id="dentro"></ul>
+    <p id="conexao" role="status" hidden>Sem conexão com o castelo. Tentando de novo…</p>
+    <a id="abrir" href="/" target="_blank" rel="noopener">Abrir o castelo completo</a>
+  </aside>
+</main>
+<script type="module" src="castelo.js"></script>
+</body>
+</html>

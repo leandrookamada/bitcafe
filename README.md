@@ -64,6 +64,22 @@ Na aba **Agora**, **Quem entra** tem duas opções:
 Quem você leva fica no castelo mesmo com a conversa fechada, até você tirar. Cabem 59. Com a segunda
 opção ligada, abrir ou escrever numa conversa pelo castelo também a coloca lá dentro.
 
+## Mostrar o castelo no painel de outro projeto
+
+`/castelo.html?projeto=nome-da-pasta` mostra o castelo só com os agentes que rodam naquela pasta ou dentro
+dela. Aceita vários nomes, separados por vírgula. É só para olhar, e pode entrar num `iframe` de outra página
+aberta nesta máquina:
+
+```html
+<iframe src="http://127.0.0.1:4747/castelo.html?projeto=meu-projeto"></iframe>
+```
+
+## Sem instalar os hooks
+
+Sem `instalar.py`, as sessões do Claude Code entram mesmo assim, em até 5 segundos, pelo registro que o próprio Claude
+Code mantém. Dá para ver se estão trabalhando, esperando você ou paradas. Os hooks acrescentam o que
+cada uma faz, os subagentes, as moedas e o botão de permitir ou negar.
+
 ## GPT e Gemini
 
 O castelo lê o que os dois guardam nesta máquina: o Codex em `~/.codex/sessions` e o Antigravity em
